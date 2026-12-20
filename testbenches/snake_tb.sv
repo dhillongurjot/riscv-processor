@@ -17,12 +17,12 @@ module snake_tb;
         reset = 0;
 
         // wait for init() to finish
-        repeat(500000) @(posedge clk);
+        repeat(20000) @(posedge clk);
 
-        // capture 80 game frames
-        for (frame = 0; frame < 80; frame = frame + 1) begin
-            // one game tick — short delay loop = ~50k cycles
-            repeat(50000) @(posedge clk);
+        // capture 32 snapshots
+        for (frame = 0; frame < 32; frame = frame + 1) begin
+            // sample independently of the software delay loop
+            repeat(12000) @(posedge clk);
 
             $display("FRAME %0d", frame);
             for (i = 0; i < 512; i = i + 1)

@@ -15,33 +15,33 @@ module control_tb;
     );
 
     initial begin
-        $dumpfile("control.vcd");
+        $dumpfile("build/control.vcd");
         $dumpvars(0, control_tb);
 
         // R-type
         opcode = 7'b0110011; #10;
-        $display("R-type:  reg_write=%b alu_src=%b mem_write=%b mem_read=%b branch=%b alu_op=%b",
-                  reg_write, alu_src, mem_write, mem_read, branch, alu_op);
+        if ({reg_write, alu_src, mem_write, mem_read, mem_to_reg, branch} !== 6'b100000)
+            $fatal(1, "Incorrect controls for %b", opcode);
 
         // I-type
         opcode = 7'b0010011; #10;
-        $display("I-type:  reg_write=%b alu_src=%b mem_write=%b mem_read=%b branch=%b alu_op=%b",
-                  reg_write, alu_src, mem_write, mem_read, branch, alu_op);
+        if ({reg_write, alu_src, mem_write, mem_read, mem_to_reg, branch} !== 6'b110000)
+            $fatal(1, "Incorrect controls for %b", opcode);
 
         // LOAD
         opcode = 7'b0000011; #10;
-        $display("LOAD:    reg_write=%b alu_src=%b mem_write=%b mem_read=%b branch=%b alu_op=%b",
-                  reg_write, alu_src, mem_write, mem_read, branch, alu_op);
+        if ({reg_write, alu_src, mem_write, mem_read, mem_to_reg, branch} !== 6'b110110)
+            $fatal(1, "Incorrect controls for %b", opcode);
 
         // STORE
         opcode = 7'b0100011; #10;
-        $display("STORE:   reg_write=%b alu_src=%b mem_write=%b mem_read=%b branch=%b alu_op=%b",
-                  reg_write, alu_src, mem_write, mem_read, branch, alu_op);
+        if ({reg_write, alu_src, mem_write, mem_read, mem_to_reg, branch} !== 6'b011000)
+            $fatal(1, "Incorrect controls for %b", opcode);
 
         // BRANCH
         opcode = 7'b1100011; #10;
-        $display("BRANCH:  reg_write=%b alu_src=%b mem_write=%b mem_read=%b branch=%b alu_op=%b",
-                  reg_write, alu_src, mem_write, mem_read, branch, alu_op);
+        if ({reg_write, alu_src, mem_write, mem_read, mem_to_reg, branch} !== 6'b000001)
+            $fatal(1, "Incorrect controls for %b", opcode);
 
         $finish;
     end

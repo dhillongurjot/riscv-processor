@@ -1,4 +1,4 @@
-module cpu_pipeline(
+module cpu_pipeline #(parameter IMAGE = "snake/snake_imem.hex") (
     input  clk,
     input  reset,
     output        cpu_mem_we,
@@ -8,7 +8,7 @@ module cpu_pipeline(
 
     reg [31:0] imem [0:2047];
     initial begin
-        $readmemh("snake_imem.hex", imem);
+        if (IMAGE != "") $readmemh(IMAGE, imem);
     end
 
     reg [31:0] pc;
@@ -172,8 +172,9 @@ module cpu_pipeline(
             IDEX_auipc      <= 0; IDEX_alu_op     <= 0;
         end else begin
             IDEX_pc         <= IFID_pc;
-            IDEX_reg_data1  <= reg_data1;
-            IDEX_reg_data2  <= reg_data2;
+            // Decode can read a register on the same edge that WB updates it.
+            IDEX_reg_data1  <= (MEMWB_reg_write && MEMWB_rd != 0 && MEMWB_rd == rs1) ? write_back_data : reg_data1;
+            IDEX_reg_data2  <= (MEMWB_reg_write && MEMWB_rd != 0 && MEMWB_rd == rs2) ? write_back_data : reg_data2;
             IDEX_imm        <= imm_selected;
             IDEX_rd         <= rd;
             IDEX_rs1        <= rs1;
@@ -215,7 +216,7 @@ module cpu_pipeline(
     assign alu_ctrl_signal =
         (IDEX_alu_op == 2'b00) ? 4'b0000 :
         (IDEX_alu_op == 2'b01) ? 4'b0001 :
-        (IDEX_funct3 == 3'b000) ? (IDEX_funct7_5 ? 4'b0001 : 4'b0000) :
+        (IDEX_funct3 == 3'b000) ? (!IDEX_alu_src && IDEX_funct7_5 ? 4'b0001 : 4'b0000) :
         (IDEX_funct3 == 3'b001) ? 4'b0010 :
         (IDEX_funct3 == 3'b010) ? 4'b0011 :
         (IDEX_funct3 == 3'b011) ? 4'b0100 :
@@ -240,7 +241,7 @@ module cpu_pipeline(
             EXMEM_mem_to_reg <= 0;
         end else begin
             EXMEM_alu_result <= ex_result;
-            EXMEM_reg_data2  <= IDEX_reg_data2;
+            EXMEM_reg_data2  <= alu_operand_b; // Forward store data independently of the address immediate.
             EXMEM_rd         <= IDEX_rd;
             EXMEM_reg_write  <= IDEX_reg_write;
             EXMEM_mem_write  <= IDEX_mem_write;

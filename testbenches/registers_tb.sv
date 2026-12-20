@@ -11,7 +11,7 @@ module registers_tb;
     always #5 clk = ~clk;  // clock toggles every 5 time units
 
     initial begin
-        $dumpfile("registers.vcd");
+        $dumpfile("build/registers.vcd");
         $dumpvars(0, registers_tb);
         clk = 0; we = 0;
 
@@ -25,13 +25,13 @@ module registers_tb;
 
         // read both back simultaneously
         we = 0; rs1 = 5'd1; rs2 = 5'd2; #10;
-        $display("Read reg1 = %0d (expect 42)", rd1);
-        $display("Read reg2 = %0d (expect 100)", rd2);
+        if (rd1 !== 42) $fatal(1, "Expected rd1 = 42, got %d", rd1);
+        if (rd2 !== 100) $fatal(1, "Expected rd2 = 100, got %d", rd2);
 
         // try writing to register 0 — should stay 0
         rd = 5'd0; wd = 32'd999; we = 1; @(posedge clk); #1;
         we = 0; rs1 = 5'd0; #10;
-        $display("Read reg0 = %0d (expect 0)", rd1);
+        if (rd1 !== 0) $fatal(1, "Expected rd1 = 0, got %d", rd1);
 
         $finish;
     end

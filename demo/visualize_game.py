@@ -20,8 +20,8 @@ BORDER = (40, 40, 40)
 
 def run_simulation():
     print("Running simulation...")
-    result = subprocess.run(["vvp", "snake_sim"],
-                            capture_output=True, text=True)
+    result = subprocess.run(["vvp", "build/snake_tb"],
+                            check=True, capture_output=True, text=True)
     return result.stdout
 
 def parse_frames(output):
@@ -72,7 +72,7 @@ def main():
     frames = parse_frames(output)
 
     if not frames:
-        print("No frames found. Make sure snake_sim is compiled.")
+        print("No frames found. Check the simulation log.")
         sys.exit(1)
 
     print(f"Got {len(frames)} frames. Starting visualizer...")
@@ -102,9 +102,8 @@ def main():
                 if event.key == pygame.K_LEFT:
                     frame_idx = (frame_idx - 1) % len(frames)
 
+        draw_frame(screen, frames[frame_idx], frame_idx, font_big, font_small)
         if not paused:
-            draw_frame(screen, frames[frame_idx],
-                       frame_idx, font_big, font_small)
             frame_idx = (frame_idx + 1) % len(frames)
 
         clock.tick(FPS)

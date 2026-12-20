@@ -15,7 +15,7 @@ module memory_tb;
     always #5 clk = ~clk;
 
     initial begin
-        $dumpfile("memory.vcd");
+        $dumpfile("build/memory.vcd");
         $dumpvars(0, memory_tb);
         clk = 0; mem_read = 0; mem_write = 0;
 
@@ -34,16 +34,16 @@ module memory_tb;
         // read back address 0
         address = 32'd0;
         mem_write = 0; mem_read = 1; #10;
-        $display("Read address 0 = %0d (expect 42)", read_data);
+        if (read_data !== 42) $fatal(1, "Expected read_data = 42, got %d", read_data);
 
         // read back address 4
         address = 32'd4;
         mem_write = 0; mem_read = 1; #10;
-        $display("Read address 4 = %0d (expect 100)", read_data);
+        if (read_data !== 100) $fatal(1, "Expected read_data = 100, got %d", read_data);
 
         // make sure read is off when mem_read=0
         mem_read = 0; #10;
-        $display("Read with mem_read=0: %0d (expect 0)", read_data);
+        if (read_data !== 0) $fatal(1, "Expected read_data = 0, got %d", read_data);
 
         $finish;
     end
