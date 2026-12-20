@@ -1,5 +1,7 @@
 # Pipelined RISC-V Processor
 
+[![RTL Simulation](https://github.com/dhillongurjot/riscv-processor/actions/workflows/simulation.yml/badge.svg)](https://github.com/dhillongurjot/riscv-processor/actions/workflows/simulation.yml)
+
 A five-stage, 32-bit RISC-V core in SystemVerilog. The processor runs a compiled C program that draws Snake by writing two-bit colour values to a memory-mapped framebuffer.
 
 ![Snake moving across the simulated framebuffer and wrapping at the right edge](docs/snake.gif)
